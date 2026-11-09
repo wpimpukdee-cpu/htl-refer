@@ -173,7 +173,7 @@
   }
   const errText = e => String((e && e.message) || e).replace(/^\[AUTH\]\s*/, '').replace(/^(Exception|Error):\s*/, '');
   const fromHome = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  const go = ho => { location.href = APP_URL + '?via=icon' + (ho ? '&s=' + encodeURIComponent(ho) : ''); };
+  const go = ho => { st.del('htlIcon'); location.href = APP_URL + '?via=icon' + (ho ? '&s=' + encodeURIComponent(ho) : ''); };
   const saved = () => { try { const j = JSON.parse(st.get(KEY) || 'null'); return j && j.t && j.e > Date.now() ? j : null; } catch (e) { return null; } };
 
   /* วันนี้และเวรตอนนี้ (บอกให้รู้ว่ากำลังจะเข้าเวรไหน) */
@@ -268,7 +268,8 @@
 
   if (!fromHome) $('#howto').hidden = false;
   const q = new URLSearchParams(location.search);
-  if (q.has('out')){ st.del(KEY); try { history.replaceState(null, '', location.pathname); } catch (e) {} showForm(''); }
+  if (q.has('out') && st.get('htlIcon') === 'd') location.replace('driver/?out=1');   // เปิดมาจากไอคอน พขร.
+  else if (q.has('out')){ st.del(KEY); try { history.replaceState(null, '', location.pathname); } catch (e) {} showForm(''); }
   else { const s = saved(); if (s) resume(s); else showForm(''); }
 </script>
 </body>
