@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>นัดหมาย ศูนย์สุขภาพดี</title>
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<link rel="apple-touch-icon" href="icon-180.png?v=1">
+<link rel="manifest" href="manifest.json?v=1">
+<meta name="theme-color" content="#634333">
+<meta name="apple-mobile-web-app-title" content="ศูนย์สุขภาพดี">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --brown: #634333; --brown-d: #4A2F22; --cream: #FEF5E4; --gold: #E5C078; --line: #EADBC3; --hair: #F1E6D4;
+    --text: #3B2A21; --muted: #8A7163; --err: #B3261E; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; font-family: 'Prompt', system-ui, sans-serif; background: var(--cream); color: var(--text); line-height: 1.5; }
+  .band { background: var(--brown); color: var(--cream); text-align: center; padding: calc(env(safe-area-inset-top) + 34px) 20px 30px; }
+  .band img { width: 104px; height: 104px; border-radius: 24px; display: block; margin: 0 auto 14px; box-shadow: 0 0 0 3px rgba(229, 192, 120, .45); }
+  .band h1 { margin: 0; font-size: 26px; line-height: 1.25; }
+  .band p { margin: 4px 0 0; color: var(--gold); font-size: 15px; }
+  main { max-width: 440px; margin: 0 auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 30px); }
+  .card { background: #fff; border-radius: 18px; padding: 18px 16px; box-shadow: 0 2px 0 var(--line); margin-bottom: 14px; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; color: var(--brown); }
+  .muted { color: var(--muted); font-size: 14px; }
+  label { display: block; font-weight: 500; margin: 14px 0 6px; }
+  input { width: 100%; font: inherit; font-size: 24px; letter-spacing: 6px; text-align: center; padding: 10px 12px; border: 1.5px solid #D8C7AE; border-radius: 12px; background: #fff; color: var(--text); }
+  input:focus { outline: none; border-color: var(--brown); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-size: 17px; font-weight: 600; background: var(--brown); color: var(--cream); margin-top: 14px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn:disabled { opacity: .6; }
+  .link { display: block; width: 100%; background: none; border: 0; font: inherit; color: var(--muted); text-decoration: underline; margin-top: 12px; cursor: pointer; }
+  .err { background: #FDECEA; color: var(--err); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .hidden { display: none !important; }
+  .steps { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 15px; }
+  .steps li:first-child { border-top: 0; }
+  .steps li::before { content: counter(s); flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--brown); color: var(--cream); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .steps b { color: var(--brown); }
+  .os { font-weight: 600; color: var(--brown); margin-top: 12px; }
+  .opening { text-align: center; padding: 30px 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="band">
+  <img src="icon-180.png?v=1" alt="">
+  <h1>แดชบอร์ดนัดหมาย</h1>
+  <p>ศูนย์สุขภาพดี โรงพยาบาลห้วยแถลง · สำหรับเจ้าหน้าที่</p>
+</div>
+<main>
+  <div id="vOpen" class="opening hidden">กำลังเปิดแดชบอร์ด…</div>
+
+  <div id="vLogin" class="card hidden">
+    <h2>เข้าสู่ระบบ</h2>
+    <div class="muted">ใส่รหัสเข้าแดชบอร์ด (ขอจากหัวหน้าศูนย์) เครื่องนี้จะจำไว้ 12 ชั่วโมง</div>
+    <form id="fLogin" autocomplete="off">
+      <label for="pin">รหัส</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20" required>
+      <button id="btnLogin" class="btn" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <div id="err" class="err hidden"></div>
+  </div>
+
+  <div id="vReady" class="card hidden">
+    <h2>เข้าสู่ระบบแล้ว</h2>
+    <div class="muted" id="readyNote"></div>
+    <button id="btnGo" class="btn" type="button">เปิดแดชบอร์ด</button>
+    <button id="btnOut" class="link" type="button">ออกจากระบบเครื่องนี้</button>
+  </div>
+
+  <div id="vInstall" class="card hidden">
+    <h2>เพิ่มไอคอนบนหน้าจอโทรศัพท์</h2>
+    <div class="muted">ครั้งต่อไปแตะไอคอนแล้วเข้าแดชบอร์ดได้เลย</div>
+    <div id="iosSteps">
+      <div class="os">iPhone (Safari)</div>
+      <ol class="steps">
+        <li><div>แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) หรือ <b>≡ / …</b> แล้วเลือก <b>แชร์</b></div></li>
+        <li><div>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)</div></li>
+        <li><div>แตะ <b>เพิ่ม</b> (Add)</div></li>
+      </ol>
+    </div>
+    <div id="andSteps">
+      <div class="os">Android (Chrome)</div>
+      <ol class="steps">
+        <li><div>แตะ <b>⋮</b> มุมขวาบน</div></li>
+        <li><div>เลือก <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b></div></li>
+        <li><div>แตะ <b>ติดตั้ง / เพิ่ม</b></div></li>
+      </ol>
+    </div>
+    <div class="muted" style="margin-top:10px">ถ้าเปิดลิงก์จาก LINE ให้กด <b>เปิดในเบราว์เซอร์</b> ก่อน</div>
+  </div>
+</main>
+
+<script>
+(function () {
+  /* หน้าเปิดระบบสำหรับไอคอนบนหน้าจอ: ตรวจรหัสที่ระบบ (Apps Script) แล้วพาเข้าแดชบอร์ดโดยไม่ต้องใส่รหัสซ้ำ
+     หน้านี้ไม่มีรหัสหรือข้อมูลผู้รับบริการเก็บไว้ในไฟล์ */
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwqmB_KIQO_6XkI2WIYZ-tBD5ecaS8GnbImjDCOzkJMxdwuUSIxRKR8ctvmAG7EGFeE/exec';
+  var KEY = 'htlWellnessToken';
+  var $ = function (id) { return document.getElementById(id); };
+  var st = {
+    get: function () { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.e > Date.now() + 60000 ? v : null; } catch (e) { return null; } },
+    set: function (t, e) { try { localStorage.setItem(KEY, JSON.stringify({ t: t, e: e })); } catch (x) {} },
+    del: function () { try { localStorage.removeItem(KEY); } catch (x) {} }
+  };
+  var q = new URLSearchParams(location.search);
+  var fromHome = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function go(t) {
+    $('vOpen').classList.remove('hidden');
+    ['vLogin', 'vReady', 'vInstall'].forEach(function (id) { $(id).classList.add('hidden'); });
+    location.href = APP_URL + '?page=dash&t=' + encodeURIComponent(t);
+  }
+  function showLogin(msg) {
+    $('vLogin').classList.remove('hidden'); $('vReady').classList.add('hidden');
+    $('err').classList.toggle('hidden', !msg); $('err').textContent = msg || '';
+  }
+  function showReady(v) {
+    $('vReady').classList.remove('hidden'); $('vLogin').classList.add('hidden');
+    var d = new Date(v.e);
+    $('readyNote').textContent = 'เครื่องนี้จำการเข้าสู่ระบบไว้ถึง ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+  }
+
+  if (q.has('out')) { st.del(); history.replaceState(null, '', location.pathname); }
+  if (!fromHome) {
+    $('vInstall').classList.remove('hidden');
+    $(isIOS ? 'andSteps' : 'iosSteps').classList.add('hidden');
+  }
+
+  var saved = st.get();
+  if (saved && fromHome && !q.has('out')) { go(saved.t); return; }
+  if (saved) showReady(saved); else showLogin('');
+
+  $('btnGo').addEventListener('click', function () { var v = st.get(); if (v) go(v.t); else showLogin('กรุณาใส่รหัสอีกครั้ง'); });
+  $('btnOut').addEventListener('click', function () { st.del(); showLogin(''); });
+  $('fLogin').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pin = $('pin').value.trim();
+    if (!pin) return;
+    $('btnLogin').disabled = true; $('btnLogin').textContent = 'กำลังตรวจสอบ…'; $('err').classList.add('hidden');
+    fetch(APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'dash_login', pin: pin }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'เข้าสู่ระบบไม่สำเร็จ');
+        st.set(j.data.token, j.data.exp);
+        $('pin').value = '';
+        go(j.data.token);
+      })
+      .catch(function (e) { showLogin(e && e.message ? e.message : 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่'); })
+      .then(function () { $('btnLogin').disabled = false; $('btnLogin').textContent = 'เข้าสู่ระบบ'; });
+  });
+})();
+</script>
+</body>
+</html>
